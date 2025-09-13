@@ -113,3 +113,8 @@ src/main/java/br/com/bitcoingraph/
 - Os gráficos são atualizados automaticamente a cada 30 segundos
 - A aplicação JavaFX roda localmente, sem necessidade de navegador
 - Para melhor performance, mantenha ambos os processos (coleta e interface) rodando simultaneamente
+
+![img.png](img.png)
+
+
+![img_1.png](img_1.png)
