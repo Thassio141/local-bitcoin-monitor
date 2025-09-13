@@ -9,6 +9,7 @@ import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
 import javafx.scene.input.MouseEvent;
@@ -52,6 +53,10 @@ public class BitcoinGraphApp extends Application {
     private Label statusLabel;
     private Label pricesLabel;
     private Label variationLabel;
+    private Label titleLabel;
+    private ToggleButton themeToggle;
+    private VBox root;
+    private boolean isDarkTheme = false;
     
     private ScheduledExecutorService scheduler;
     private ScheduledExecutorService dataCollectorScheduler;
@@ -146,13 +151,18 @@ public class BitcoinGraphApp extends Application {
         variationLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #666666; -fx-font-style: italic;");
         
         // Layout principal
-        VBox root = new VBox(20);
+        root = new VBox(20);
         root.setPadding(new Insets(20));
         root.setStyle("-fx-background-color: #f5f5f5;");
         
-        // Cabeçalho com ícone do Bitcoin
+        // Cabeçalho com ícone do Bitcoin e botão de tema
         HBox headerBox = new HBox(10);
         headerBox.setAlignment(javafx.geometry.Pos.CENTER);
+        
+        // Botão de toggle de tema
+        themeToggle = new ToggleButton("🌙 Escuro");
+        themeToggle.setStyle("-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8px 16px;");
+        themeToggle.setOnAction(e -> toggleTheme());
         
         try {
             Image bitcoinIcon = new Image(getClass().getResourceAsStream("/images/Bitcoin.svg.png"));
@@ -161,15 +171,15 @@ public class BitcoinGraphApp extends Application {
             iconView.setFitWidth(40);
             iconView.setPreserveRatio(true);
             
-            Label titleLabel = new Label("Bitcoin Price Monitor - Tempo Real");
+            titleLabel = new Label("Bitcoin Price Monitor - Tempo Real");
             titleLabel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #2E8B57;");
             
-            headerBox.getChildren().addAll(iconView, titleLabel);
+            headerBox.getChildren().addAll(iconView, titleLabel, themeToggle);
         } catch (Exception e) {
             // Se não conseguir carregar o ícone, usar apenas o texto
-            Label titleLabel = new Label("Bitcoin Price Monitor - Tempo Real");
+            titleLabel = new Label("Bitcoin Price Monitor - Tempo Real");
             titleLabel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #2E8B57;");
-            headerBox.getChildren().add(titleLabel);
+            headerBox.getChildren().addAll(titleLabel, themeToggle);
         }
         
         // Container para os gráficos
@@ -365,6 +375,101 @@ public class BitcoinGraphApp extends Application {
     private void setupTooltips() {
         // Este método será chamado após os dados serem carregados
         // Os tooltips serão configurados dinamicamente no loadData()
+    }
+    
+    private void toggleTheme() {
+        isDarkTheme = !isDarkTheme;
+        applyTheme();
+    }
+    
+    private void applyTheme() {
+        if (isDarkTheme) {
+            // Tema escuro
+            root.setStyle("-fx-background-color: #2b2b2b;");
+            titleLabel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #ffffff;");
+            statusLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #ffffff;");
+            pricesLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: #4CAF50; -fx-font-weight: bold;");
+            variationLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #ffffff; -fx-font-style: italic;");
+            
+            // Estilo dos gráficos para tema escuro
+            String darkChartStyle = "-fx-background-color: #3c3c3c; " +
+                                  "-fx-text-fill: white; " +
+                                  "-fx-chart-plot-background: #2b2b2b; " +
+                                  "-fx-chart-vertical-grid-lines-visible: true; " +
+                                  "-fx-chart-horizontal-grid-lines-visible: true; " +
+                                  "-fx-chart-vertical-grid-line-color: #555555; " +
+                                  "-fx-chart-horizontal-grid-line-color: #555555;";
+            
+            usdChart.setStyle(darkChartStyle);
+            brlChart.setStyle(darkChartStyle);
+            
+            // Eixos dos gráficos
+            String darkAxisStyle = "-fx-tick-label-fill: white; -fx-tick-label-font-size: 12px; -fx-tick-label-font-weight: bold;";
+            usdChart.getXAxis().setStyle(darkAxisStyle);
+            usdChart.getYAxis().setStyle(darkAxisStyle);
+            brlChart.getXAxis().setStyle(darkAxisStyle);
+            brlChart.getYAxis().setStyle(darkAxisStyle);
+            
+            // Títulos dos gráficos com estilo para tema escuro
+            usdChart.setTitle("Bitcoin em Dólares (BTC/USD)");
+            brlChart.setTitle("Bitcoin em Reais (BTC/BRL)");
+            
+            // Aplicar estilo aos títulos dos gráficos
+            Platform.runLater(() -> {
+                if (usdChart.lookup(".chart-title") != null) {
+                    usdChart.lookup(".chart-title").setStyle("-fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;");
+                }
+                if (brlChart.lookup(".chart-title") != null) {
+                    brlChart.lookup(".chart-title").setStyle("-fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;");
+                }
+            });
+            
+            themeToggle.setText("☀️ Claro");
+            themeToggle.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8px 16px;");
+        } else {
+            // Tema claro
+            root.setStyle("-fx-background-color: #f5f5f5;");
+            titleLabel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #2E8B57;");
+            statusLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #333333;");
+            pricesLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: #2E8B57; -fx-font-weight: bold;");
+            variationLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #666666; -fx-font-style: italic;");
+            
+            // Estilo dos gráficos para tema claro
+            String lightChartStyle = "-fx-background-color: white; " +
+                                   "-fx-text-fill: black; " +
+                                   "-fx-chart-plot-background: #f8f8f8; " +
+                                   "-fx-chart-vertical-grid-lines-visible: true; " +
+                                   "-fx-chart-horizontal-grid-lines-visible: true; " +
+                                   "-fx-chart-vertical-grid-line-color: #e0e0e0; " +
+                                   "-fx-chart-horizontal-grid-line-color: #e0e0e0;";
+            
+            usdChart.setStyle(lightChartStyle);
+            brlChart.setStyle(lightChartStyle);
+            
+            // Eixos dos gráficos
+            String lightAxisStyle = "-fx-tick-label-fill: black; -fx-tick-label-font-size: 12px; -fx-tick-label-font-weight: bold;";
+            usdChart.getXAxis().setStyle(lightAxisStyle);
+            usdChart.getYAxis().setStyle(lightAxisStyle);
+            brlChart.getXAxis().setStyle(lightAxisStyle);
+            brlChart.getYAxis().setStyle(lightAxisStyle);
+            
+            // Títulos dos gráficos com estilo para tema claro
+            usdChart.setTitle("Bitcoin em Dólares (BTC/USD)");
+            brlChart.setTitle("Bitcoin em Reais (BTC/BRL)");
+            
+            // Aplicar estilo aos títulos dos gráficos
+            Platform.runLater(() -> {
+                if (usdChart.lookup(".chart-title") != null) {
+                    usdChart.lookup(".chart-title").setStyle("-fx-text-fill: black; -fx-font-size: 16px; -fx-font-weight: bold;");
+                }
+                if (brlChart.lookup(".chart-title") != null) {
+                    brlChart.lookup(".chart-title").setStyle("-fx-text-fill: black; -fx-font-size: 16px; -fx-font-weight: bold;");
+                }
+            });
+            
+            themeToggle.setText("🌙 Escuro");
+            themeToggle.setStyle("-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8px 16px;");
+        }
     }
     
     private void setupDataPointTooltip(XYChart.Data<Number, Number> data, String currency) {
